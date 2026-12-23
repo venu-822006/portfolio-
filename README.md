@@ -1,79 +1,49 @@
-# KV Reddy Portfolio — Full Stack Setup
+# Portfolio
 
-## Project Files
+> Personal portfolio website with a Flask backend that receives contact-form messages.
+
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-000000?logo=flask)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
+
+## Overview
+
+A single-page portfolio (`frontend/frontend.html`) paired with a small Flask API. Visitors fill in the contact form; the API validates the name, email and message, then stores it in `messages.json`.
+
+## Project structure
 
 ```
-portfolio.html     ← Frontend (open in browser)
-app.py             ← Flask backend
-requirements.txt   ← Python dependencies
-messages.json      ← Auto-created when first message is sent
+portfolio-/
+├── app.py                  # Flask server (entry point)
+├── frontend/
+│   └── frontend.html       # portfolio page
+├── requirements.txt
+└── .gitignore
 ```
 
----
+`messages.json` is created automatically on the first contact-form submission and is intentionally not tracked.
 
-##  How to Run
+## Getting started
 
-### Step 1 — Install Python dependencies
 ```bash
+git clone https://github.com/venu-822006/portfolio-.git
+cd portfolio-
+
+python -m venv venv
+source venv/bin/activate         # Windows: venv\Scripts\activate
 pip install -r requirements.txt
+
+python app.py                    # API on http://localhost:5000
 ```
 
-### Step 2 — Start the Flask server
-```bash
-python app.py
-```
-You should see:
-```
-   KV Reddy Portfolio Backend
-  Running on  : http://localhost:5000
-  Health check: http://localhost:5000/api/health
-  Messages    : http://localhost:5000/api/messages
-```
+Then open `frontend/frontend.html` in your browser and submit the contact form.
 
-### Step 3 — Open the portfolio
-Open `portfolio.html` directly in your browser.  
-Fill the contact form and hit **Execute Request →**
+## API
 
----
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/health` | Health check |
+| POST | `/api/contact` | Submit a contact message (`name`, `email`, `message`) |
+| GET | `/api/messages` | List stored messages (requires `ADMIN_TOKEN`) |
 
-## 🔌 API Endpoints
-
-| Method | Endpoint          | Description                        |
-|--------|-------------------|------------------------------------|
-| GET    | /api/health       | Check if server is running         |
-| POST   | /api/contact      | Submit a contact form message      |
-| GET    | /api/messages     | View all received messages (dev)   |
-
-### POST /api/contact — Example
-```json
-{
-  "name":    "Recruiter Name",
-  "email":   "hr@company.com",
-  "message": "Hi Venu, we'd love to connect!"
-}
-```
-
-### Success Response
-```json
-{
-  "status":  "success",
-  "message": "Thanks Recruiter! Your message has been received.",
-  "id":      1
-}
-```
-
----
-
-##  Where Messages Are Saved
-
-All messages are stored in `messages.json` in the same folder.  
-You can also view them at: `http://localhost:5000/api/messages`
-
----
-
-##  Before Going Live
-
-- Remove or password-protect the `/api/messages` route
-- Set `debug=False` in `app.py`
-- Deploy Flask to a cloud server (Render, Railway, or PythonAnywhere — all free tiers available)
-- Update the `fetch` URL in `portfolio.html` from `http://localhost:5000` to your live server URL
+> **Security note:** `/api/messages` returns `403` unless the `ADMIN_TOKEN` environment variable is set, and requires `Authorization: Bearer <token>` or `X-Admin-Token: <token>` when enabled.

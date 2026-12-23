@@ -20,6 +20,7 @@ API:
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from datetime import datetime
+import hmac
 import json
 import os
 import re
@@ -143,8 +144,20 @@ def contact():
 def get_messages():
     """
     View all saved contact messages.
-    Dev route — remove or protect with a password before going live.
+    Protected by ADMIN_TOKEN (Authorization: Bearer <token> or X-Admin-Token header).
+    Disabled when ADMIN_TOKEN is not configured.
     """
+    admin_token = os.environ.get("ADMIN_TOKEN", "")
+    if not admin_token:
+        return jsonify({"error": "Endpoint disabled: set ADMIN_TOKEN to enable"}), 403
+    auth_header = request.headers.get("Authorization", "")
+    provided = (
+        auth_header[7:].strip()
+        if auth_header.startswith("Bearer ")
+        else request.headers.get("X-Admin-Token", "").strip()
+    )
+    if not provided or not hmac.compare_digest(provided, admin_token):
+        return jsonify({"error": "Unauthorized"}), 401
     try:
         messages = load_messages()
         return jsonify({
