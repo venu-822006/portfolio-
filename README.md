@@ -44,6 +44,6 @@ Then open `frontend/frontend.html` in your browser and submit the contact form.
 |---|---|---|
 | GET | `/api/health` | Health check |
 | POST | `/api/contact` | Submit a contact message (`name`, `email`, `message`) |
-| GET | `/api/messages` | List stored messages (development route) |
+| GET | `/api/messages` | List stored messages (requires `ADMIN_TOKEN`) |
 
-> **Security note:** `/api/messages` is a development route that returns visitor email addresses. Remove it or protect it with authentication before deploying publicly.
+> **Security note:** `/api/messages` returns `403` unless the `ADMIN_TOKEN` environment variable is set, and requires `Authorization: Bearer <token>` or `X-Admin-Token: <token>` when enabled.
